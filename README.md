@@ -1,8 +1,8 @@
 # Prism Workers AI
 
-Cloudflare Workers AI provider for [Prism PHP](https://github.com/prism-php/prism) and [Laravel AI SDK](https://github.com/laravel/ai) — routes through the AI Gateway `/compat` endpoint.
+Cloudflare Workers AI provider for [Prism PHP](https://github.com/prism-php/prism). Requests go through the AI Gateway `/compat` endpoint.
 
-Works with both `Prism::text()->using('workers-ai', ...)` and `agent()->prompt(provider: 'workers-ai')`.
+Use `Prism::text()->using('workers-ai', ...)`. For `agent()` on laravel/ai 1.x, install [meirdick/laravel-cf-workersai](https://github.com/meirdick/laravel-cf-workersai).
 
 ## Why this package?
 
@@ -34,17 +34,9 @@ The service provider is auto-discovered by Laravel. No additional setup needed.
 ],
 ```
 
-### Laravel AI SDK (`config/ai.php`)
+### Laravel AI SDK
 
-```php
-'providers' => [
-    'workers-ai' => [
-        'driver' => 'workers-ai',
-        'key' => env('CLOUDFLARE_AI_API_TOKEN'),
-        'url' => env('WORKERS_AI_URL'),
-    ],
-],
-```
+This package does not register a provider for laravel/ai 1.x. Install `meirdick/laravel-cf-workersai` for `agent()`.
 
 ### Environment
 
@@ -142,27 +134,9 @@ $response = Prism::text()
 $response->usage->cacheReadInputTokens; // cached prompt tokens (null if no cache hit)
 ```
 
-### With Laravel AI SDK
+### With the Laravel AI SDK
 
-```php
-use function Laravel\Ai\agent;
-
-// Text generation via agent
-$response = agent(instructions: 'You are a helpful assistant.')
-    ->prompt('Hello!', provider: 'workers-ai');
-
-// With explicit model
-$response = agent(instructions: 'Be brief.')
-    ->prompt('Hello!',
-        provider: 'workers-ai',
-        model: 'workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-    );
-
-// Via agent class attributes
-#[Provider('workers-ai')]
-#[Model('workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast')]
-class MyAgent implements Agent, Conversational { ... }
-```
+`agent()->prompt(provider: 'workers-ai')` is not provided here. Install `meirdick/laravel-cf-workersai`.
 
 ## Recommended Models
 
@@ -208,26 +182,16 @@ writing your own handlers against the same endpoint:
 
 | Dependency | Supported | Notes |
 |------------|-----------|-------|
-| `prism-php/prism` | `^0.99 \|\| ^0.100` | Full Prism support — `Prism::text()/structured()/embeddings()/stream()` all work on every supported version. |
-| `laravel/ai` `^0.3 – ^0.5` | ✅ Full support | `agent()->prompt(provider: 'workers-ai')` works via the `PrismGateway` subclass. |
-| `laravel/ai` `^0.6` | ⚠️ Prism-only | Upstream removed `PrismGateway`. The Laravel AI bridge auto-disables with a one-time `Log::warning`; Prism standalone keeps working. `agent()->prompt(provider: 'workers-ai')` will throw until v0.5.0 ships. |
+| `prism-php/prism` | `^0.103` | Tested on 0.103.0. Prism 0.101 dropped Laravel 11. |
+| `laravel/ai` 1.x | use `meirdick/laravel-cf-workersai` | This package stays on Prism. The old `agent()` bridge does not run on laravel/ai 1.x. |
 
-### The v0.6 gap and v0.5.0 plan
-
-`laravel/ai` v0.6 removed the `PrismGateway` class this package extended, so the `agent()` integration degrades on that line. If you need `agent()->prompt()` today, stay on `laravel/ai ^0.5` — this package on v0.4.x keeps it working there.
-
-**prism-workers-ai v0.5.0** (upcoming) will restore full `agent()` support on `laravel/ai ^0.6+` by shipping a native Laravel AI gateway, based on the design in [laravel/ai#405](https://github.com/laravel/ai/pull/405). The constructor of `PrismWorkersAi\LaravelAi\WorkersAiProvider` will change in that release — a minor BC break that only affects the small subset of users subclassing it directly.
-
-See [UPGRADING.md](UPGRADING.md) for the migration path as it firms up.
+See [UPGRADING.md](UPGRADING.md).
 
 ## How it works
 
-The package registers a `workers-ai` provider at two levels:
+The package registers a `workers-ai` provider on Prism's `PrismManager`. That path does the HTTP work.
 
-1. **Prism layer** — via `PrismManager::extend()`, handling the actual HTTP requests with correct content formatting
-2. **Laravel AI SDK layer** — via `AiManager::extend()`, bridging the `workers-ai` driver to the Prism provider
-
-The Laravel AI SDK bridge includes a `PrismGateway` subclass that overrides `configure()` to pass the driver name as a string to Prism, bypassing the SDK's hardcoded provider enum mapping. This override auto-disables itself when `laravel/ai` adds native support for custom Prism providers ([laravel/ai#283](https://github.com/laravel/ai/issues/283), [laravel/ai#284](https://github.com/laravel/ai/pull/284)).
+If `laravel/ai` is also installed, the service provider does not register an agent driver. `PrismGateway` is gone from laravel/ai 1.x. Use `meirdick/laravel-cf-workersai` for agents.
 
 ## Automated Setup
 

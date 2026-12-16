@@ -70,12 +70,10 @@ class WorkersAiServiceProvider extends ServiceProvider
 
         if (! class_exists(\Laravel\Ai\Gateway\Prism\PrismGateway::class)) {
             Log::warning(
-                'meirdick/prism-workers-ai: laravel/ai v0.6+ removed PrismGateway. '
-                . 'The agent()->prompt(provider: "workers-ai") integration is disabled in this release. '
-                . 'Prism standalone (Prism::text()->using("workers-ai", ...)) continues to work. '
-                . 'prism-workers-ai v0.5.0 (upcoming) will ship a native Laravel AI gateway — '
-                . 'pin to v0.5.0+ when it lands, or stay on laravel/ai v0.5 to keep agent() working today. '
-                . 'See https://github.com/meirdick/prism-workers-ai/blob/main/UPGRADING.md'
+                'meirdick/prism-workers-ai: laravel/ai no longer ships PrismGateway. '
+                . 'agent()->prompt(provider: "workers-ai") is disabled. '
+                . 'Prism::text()->using("workers-ai", ...) still works. '
+                . 'For agents on laravel/ai 1.x, install meirdick/laravel-cf-workersai.'
             );
 
             return;

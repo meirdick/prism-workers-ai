@@ -1,20 +1,14 @@
 # Upgrading
 
-## 0.4.x → 0.5.0 (upcoming)
+## 0.4.x → 0.5.0
 
-v0.5.0 will introduce a **native Laravel AI gateway** for this package, ported from the unmerged [laravel/ai#405](https://github.com/laravel/ai/pull/405) design. This replaces the `PrismGateway` subclass approach used in 0.4.x.
+0.5.0 requires `prism-php/prism: ^0.103`. Prism 0.101 dropped Laravel 11, so 0.5.0 does not install on Laravel 11.
 
-**Why:** `laravel/ai` v0.6 removed `PrismGateway`. In 0.4.x on `laravel/ai ^0.6`, the service provider logs a one-time warning and disables the `agent()` bridge; Prism standalone (`Prism::text()->using('workers-ai', ...)`) keeps working. v0.5.0 restores `agent()->prompt(provider: 'workers-ai')` on `laravel/ai ^0.6+` via the new native gateway.
+`Prism::text()->using('workers-ai', ...)`, structured output, embeddings, and streaming stay the API.
 
-**Who is affected:**
-- Ordinary users of `agent(provider: 'workers-ai')` or config-driven registration — **no action required**. Upgrade to v0.5.0, keep your `config/ai.php` block as-is.
-- Users who **subclass** `PrismWorkersAi\LaravelAi\WorkersAiProvider` directly — **minor BC break**. The constructor signature changes to match the new native-gateway shape. Full before/after will land here when v0.5.0 ships.
+The `agent()` bridge is not coming back in this package. laravel/ai 1.x removed `PrismGateway`, which the bridge extended. For `agent()` on laravel/ai 1.x, install `meirdick/laravel-cf-workersai`.
 
-**Migration path:**
-- On `laravel/ai ^0.5`: stay on 0.4.x for now; 0.5.0 also supports ^0.5 so upgrade at your leisure.
-- On `laravel/ai ^0.6`: 0.4.x works for Prism but disables the `agent()` bridge. Upgrade to 0.5.0 to restore full `agent()` support.
-
-Details, code diffs, and test updates will be filled in here when v0.5.0 is tagged.
+If both packages are installed, this package logs one warning and does not register an agent driver. Prism calls keep working.
 
 ## 0.3.x → 0.4.x
 
