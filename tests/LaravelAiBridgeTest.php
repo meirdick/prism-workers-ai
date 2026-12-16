@@ -27,7 +27,7 @@ it('registers workers-ai driver with AiManager when laravel/ai is installed', fu
         $this->markTestSkipped('laravel/ai is not installed');
     }
     if (! class_exists(\Laravel\Ai\Gateway\Prism\PrismGateway::class)) {
-        $this->markTestSkipped('laravel/ai v0.6+ removed PrismGateway — Laravel AI bridge is disabled until prism-workers-ai v0.5.0');
+        $this->markTestSkipped('laravel/ai 1.x has no PrismGateway. Use meirdick/laravel-cf-workersai for agents.');
     }
 
     // Configure the ai provider before resolving AiManager
@@ -58,7 +58,7 @@ it('registers dashless "workersai" alias with AiManager when laravel/ai is insta
         $this->markTestSkipped('laravel/ai is not installed');
     }
     if (! class_exists(\Laravel\Ai\Gateway\Prism\PrismGateway::class)) {
-        $this->markTestSkipped('laravel/ai v0.6+ removed PrismGateway — Laravel AI bridge is disabled until prism-workers-ai v0.5.0');
+        $this->markTestSkipped('laravel/ai 1.x has no PrismGateway. Use meirdick/laravel-cf-workersai for agents.');
     }
 
     config()->set('ai.providers.workersai', [
@@ -83,7 +83,7 @@ it('auto-detects upstream fix via reflection', function () {
     $result = $method->invoke($serviceProvider);
 
     if (! class_exists(\Laravel\Ai\Gateway\Prism\PrismGateway::class)) {
-        // No laravel/ai installed — should not need override
+        // PrismGateway is absent (laravel/ai 1.x, or laravel/ai is not installed).
         expect($result)->toBeFalse();
     } else {
         // laravel/ai installed but upstream fix not yet merged — needs override

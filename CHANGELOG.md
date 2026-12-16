@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.0 — 2026-12-16
+
+- Require `prism-php/prism` `^0.103`. Tested on 0.103.0 with Laravel 13.48.
+- Drop Laravel 11. Prism 0.101 dropped it.
+- This release does not add a Laravel AI gateway. For `agent()` on laravel/ai 1.x, use `meirdick/laravel-cf-workersai`.
+- Dev tests install `laravel/ai` 1.6 and Orchestra Testbench 11. CI runs on PHP 8.3, 8.4, and 8.5.
+
 ## v0.4.6 — 2026-04-23
 
 ### Features
@@ -34,11 +41,9 @@
 - **`UPGRADING.md`** — stub for the 0.4.x → 0.5.0 migration path.
 - **`composer suggest` widened** — `laravel/ai` suggest now covers `^0.3 || ^0.4 || ^0.5 || ^0.6` with a note that the Laravel AI bridge auto-disables on v0.6+ until v0.5.0 of this package lands.
 
-### Upcoming — v0.5.0 preview
+### Forecast withdrawn in v0.5.0
 
-The next release will introduce a **native Laravel AI gateway**, ported from the unmerged [laravel/ai#405](https://github.com/laravel/ai/pull/405) design, replacing the current `PrismGateway` subclass. This restores `agent()->prompt(provider: 'workers-ai')` on `laravel/ai` v0.6+, where upstream's removal of `PrismGateway` currently forces the Laravel AI bridge into a graceful-degradation warning.
-
-Heads-up for anyone subclassing: the constructor of `PrismWorkersAi\LaravelAi\WorkersAiProvider` will change in v0.5.0 (minor BC break, scoped to direct subclassers — ordinary users of `agent()` / config-driven registration are unaffected). Full migration notes land in `UPGRADING.md` when v0.5.0 ships.
+0.4.6 said the next release would add a native Laravel AI gateway. 0.5.0 does not. `agent()` on laravel/ai 1.x is `meirdick/laravel-cf-workersai`.
 
 ## v0.4.3 — 2026-04-06
 
